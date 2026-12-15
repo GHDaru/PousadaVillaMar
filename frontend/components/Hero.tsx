@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { BRAND } from '../constants';
+import { BRAND, whatsappLink } from '../constants';
 import { ChevronDown } from 'lucide-react';
 
 const Hero: React.FC = () => {
@@ -21,7 +21,7 @@ const Hero: React.FC = () => {
           Enseada • São Francisco do Sul • SC
         </span>
         <h1 className="text-3xl md:text-4xl lg:text-5xl text-white font-bold mb-4 drop-shadow-lg leading-snug animate-in fade-in slide-in-from-bottom-4 duration-1000">
-          Descanso de casa, <span className="italic font-normal">com o charme do mar.</span>
+          Pousada e Hostel <span className="italic font-normal">Villa &amp; Mar</span>
         </h1>
         <p className="text-white text-base md:text-lg font-light mb-8 max-w-2xl mx-auto drop-shadow-md animate-in fade-in slide-in-from-bottom-6 duration-1000">
           {BRAND.tagline}
@@ -35,10 +35,12 @@ const Hero: React.FC = () => {
             Ver Quartos
           </a>
           <a 
-            href="#sobre" 
+            href={whatsappLink('Olá! Gostaria de saber valores e disponibilidade.')}
+            target="_blank"
+            rel="noopener noreferrer"
             className="bg-white/20 backdrop-blur-md text-white border border-white/30 px-8 py-3 rounded-full font-bold text-base hover:bg-white/30 transition-all"
           >
-            Conheça a Vila
+            Chamar no WhatsApp
           </a>
         </div>
       </div>

@@ -175,7 +175,7 @@ Edit `backend/app/repos/units_repo.py`:
     id="suite-premium",
     name="Suíte Premium (Quarto 05)",
     airbnb_ics_url="https://www.airbnb.com/calendar/ical/...",
-    booking_ics_url="https://ical.booking.com/v1/export/t/b84506ba-e419-4889-9954-ee8ef44d81fc.ics",
+    booking_ics_url="https://ical.booking.com/v1/export/t/SEU_CODIGO.ics",
     currency="BRL"
 )
 ```

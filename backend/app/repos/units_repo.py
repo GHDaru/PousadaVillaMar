@@ -10,7 +10,7 @@ UNITS_DB: Dict[str, Unit] = {
         name="Suíte Premium (Quarto 05)",
         timezone="America/Sao_Paulo",
         airbnb_ics_url=None,  # To be configured
-        booking_ics_url="https://ical.booking.com/v1/export/t/b84506ba-e419-4889-9954-ee8ef44d81fc.ics",
+        booking_ics_url=None,  # configure via variável de ambiente (link privado, não versionar)
         currency="BRL"
     ),
     "quarto-familia": Unit(
@@ -19,7 +19,7 @@ UNITS_DB: Dict[str, Unit] = {
         timezone="America/Sao_Paulo",
         airbnb_ics_url=None,  # To be configured
         # Note: This URL uses /export?t= format (query param) instead of /export/t/ - both formats are valid
-        booking_ics_url="https://ical.booking.com/v1/export?t=ad77d862-1714-4393-96ae-13631b97b4cb",
+        booking_ics_url=None,  # configure via variável de ambiente (link privado, não versionar)
         currency="BRL"
     ),
     "quarto-duplo": Unit(
@@ -27,7 +27,7 @@ UNITS_DB: Dict[str, Unit] = {
         name="Quarto com Duas Camas (Quarto 03)",
         timezone="America/Sao_Paulo",
         airbnb_ics_url=None,  # To be configured
-        booking_ics_url="https://ical.booking.com/v1/export/t/d1e4f8de-3767-4266-aa37-d09b88aaafd2.ics",
+        booking_ics_url=None,  # configure via variável de ambiente (link privado, não versionar)
         currency="BRL"
     ),
     "quarto-casal": Unit(
@@ -35,7 +35,7 @@ UNITS_DB: Dict[str, Unit] = {
         name="Quarto Casal (Quarto 02)",
         timezone="America/Sao_Paulo",
         airbnb_ics_url=None,  # To be configured
-        booking_ics_url="https://ical.booking.com/v1/export/t/6088b75e-dfef-424c-a2da-87532f072500.ics",
+        booking_ics_url=None,  # configure via variável de ambiente (link privado, não versionar)
         currency="BRL"
     ),
     "quarto-standard": Unit(
@@ -43,7 +43,7 @@ UNITS_DB: Dict[str, Unit] = {
         name="Quarto Standard (Quarto 01)",
         timezone="America/Sao_Paulo",
         airbnb_ics_url=None,  # To be configured
-        booking_ics_url="https://ical.booking.com/v1/export/t/5d7051ab-b226-4e57-8042-a2a95cbc8173.ics",
+        booking_ics_url=None,  # configure via variável de ambiente (link privado, não versionar)
         currency="BRL"
     ),
     # For testing - whole house
@@ -52,7 +52,7 @@ UNITS_DB: Dict[str, Unit] = {
         name="Casa Completa",
         timezone="America/Sao_Paulo",
         airbnb_ics_url=None,  # To be configured
-        booking_ics_url="https://ical.booking.com/v1/export/t/c9bdd689-d2ce-4a8a-a390-11867aa6b349.ics",
+        booking_ics_url=None,  # configure via variável de ambiente (link privado, não versionar)
         currency="BRL"
     )
 }

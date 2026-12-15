@@ -1,307 +1,167 @@
-import React, { useState, useEffect } from 'react';
-import { ROOMS } from '../constants';
-import { Calendar } from 'lucide-react';
-import { getRoomPrice, isWeekend, isSpecialDate } from '../pricing';
-import CalendarAuditModal from './CalendarAuditModal';
-import { CORS_PROXY_URL } from '../config';
-// @ts-ignore
-import ICAL from 'ical.js';
+import React, { useEffect, useState } from 'react';
+import { Calendar, MessageCircle } from 'lucide-react';
+import { whatsappLink } from '../constants';
 
-interface RoomAvailability {
-  roomId: string;
-  roomName: string;
-  availability: { [date: string]: boolean }; // true = available, false = booked
+interface Unidade {
+  id: string;
+  nome: string;
+  lido: boolean;
+  falhas: number;
+  ocupadas: string[];
 }
 
+interface Dados {
+  atualizadoEm: string;
+  datas: string[];
+  unidades: Unidade[];
+}
+
+const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const diaSemana = (d: string) => new Date(d + 'T12:00:00').getDay();
+const fimDeSemana = (d: string) => [5, 6].includes(diaSemana(d));
+const ddmm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+
+const Cabecalho = () => (
+  <div className="text-center max-w-3xl mx-auto mb-12">
+    <span className="text-villa-sea uppercase tracking-widest text-sm font-bold mb-4 block">Disponibilidade</span>
+    <h2 className="text-4xl md:text-5xl font-bold text-villa-deep mb-6">Consulte a disponibilidade</h2>
+    <p className="text-slate-600">Noites livres e ocupadas nas próximas semanas, lidas dos nossos calendários do Airbnb e do Booking. Para valores e para confirmar a reserva, fale com a gente pelo WhatsApp.</p>
+  </div>
+);
+
 const Availability: React.FC = () => {
-  const [availabilityData, setAvailabilityData] = useState<RoomAvailability[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [dates, setDates] = useState<string[]>([]);
-  const [showAuditModal, setShowAuditModal] = useState(false);
-  const [selectedRoom, setSelectedRoom] = useState<{ id: string; name: string } | null>(null);
+  const [dados, setDados] = useState<Dados | null>(null);
+  const [estado, setEstado] = useState<'carregando' | 'ok' | 'erro'>('carregando');
 
-  useEffect(() => {
-    fetchAvailability();
-  }, []);
-
-  const fetchAvailability = async () => {
+  const carregar = async () => {
+    setEstado('carregando');
     try {
-      setLoading(true);
-      setError(null);
-
-      // Generate next 30 days
-      const today = new Date();
-      const next30Days: string[] = [];
-      for (let i = 0; i < 30; i++) {
-        const date = new Date(today);
-        date.setDate(today.getDate() + i);
-        next30Days.push(date.toISOString().split('T')[0]);
-      }
-      setDates(next30Days);
-
-      // Fetch availability for each room with calendar URL
-      const roomsWithCalendars = ROOMS.filter(room => room.calendarUrl || room.bookingCalendarUrl);
-      const availabilityPromises = roomsWithCalendars.map(async (room) => {
-        try {
-          // Initialize all dates as available
-          const availability: { [date: string]: boolean } = {};
-          next30Days.forEach(date => {
-            availability[date] = true;
-          });
-
-          const calendarUrls = [
-            room.calendarUrl,
-            room.bookingCalendarUrl
-          ].filter(Boolean) as string[];
-
-          // Fetch all calendars for this room
-          for (const calendarUrl of calendarUrls) {
-            try {
-              const response = await fetch(CORS_PROXY_URL + encodeURIComponent(calendarUrl));
-              
-              if (!response.ok) {
-                console.warn(`Failed to fetch calendar for ${room.name} from ${calendarUrl}`);
-                continue;
-              }
-
-              const icalData = await response.text();
-              const jcalData = ICAL.parse(icalData);
-              const comp = new ICAL.Component(jcalData);
-              const vevents = comp.getAllSubcomponents('vevent');
-
-              // Mark booked dates from this calendar
-              vevents.forEach((vevent: any) => {
-                const event = new ICAL.Event(vevent);
-                const startDate = event.startDate.toJSDate();
-                const endDate = event.endDate.toJSDate();
-
-                // Mark all dates in the range as booked
-                const currentDate = new Date(startDate);
-                while (currentDate <= endDate) {
-                  const dateStr = currentDate.toISOString().split('T')[0];
-                  if (availability[dateStr] !== undefined) {
-                    availability[dateStr] = false;
-                  }
-                  // Create a new date object to avoid setDate() issues across months
-                  currentDate.setTime(currentDate.getTime() + 24 * 60 * 60 * 1000);
-                }
-              });
-            } catch (err) {
-              console.error(`Error fetching calendar for ${room.name} from ${calendarUrl}:`, err);
-            }
-          }
-
-          return {
-            roomId: room.id,
-            roomName: room.name,
-            availability
-          };
-        } catch (err) {
-          console.error(`Error fetching calendar for ${room.name}:`, err);
-          return {
-            roomId: room.id,
-            roomName: room.name,
-            availability: Object.fromEntries(next30Days.map(date => [date, true]))
-          };
-        }
-      });
-
-      const results = await Promise.all(availabilityPromises);
-      setAvailabilityData(results);
-      setLoading(false);
+      const r = await fetch('/api/disponibilidade');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const json: Dados = await r.json();
+      setDados(json);
+      setEstado('ok');
     } catch (err) {
-      console.error('Error fetching availability:', err);
-      setError('Não foi possível carregar a disponibilidade. Tente novamente mais tarde.');
-      setLoading(false);
+      console.error('Erro ao carregar disponibilidade:', err);
+      setEstado('erro');
     }
   };
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr + 'T00:00:00');
-    return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-  };
+  useEffect(() => {
+    carregar();
+  }, []);
 
-  const getDayOfWeek = (dateStr: string) => {
-    const date = new Date(dateStr + 'T00:00:00');
-    const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    return days[date.getDay()];
-  };
-
-  const handleAuditClick = (roomId: string, roomName: string) => {
-    setSelectedRoom({ id: roomId, name: roomName });
-    setShowAuditModal(true);
-  };
-
-  if (loading) {
-    return (
-      <section id="disponibilidade" className="py-24 bg-villa-shell">
-        <div className="container mx-auto px-4 md:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-villa-sea uppercase tracking-widest text-sm font-bold mb-4 block">Disponibilidade</span>
-            <h2 className="text-4xl md:text-5xl font-bold text-villa-deep mb-6">Consulte a Disponibilidade</h2>
-          </div>
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-villa-sea"></div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section id="disponibilidade" className="py-24 bg-villa-shell">
-        <div className="container mx-auto px-4 md:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-villa-sea uppercase tracking-widest text-sm font-bold mb-4 block">Disponibilidade</span>
-            <h2 className="text-4xl md:text-5xl font-bold text-villa-deep mb-6">Consulte a Disponibilidade</h2>
-          </div>
-          <div className="text-center text-red-600 py-12">
-            <p>{error}</p>
-            <button 
-              onClick={fetchAvailability}
-              className="mt-4 bg-villa-sea text-white px-6 py-3 rounded-xl font-semibold hover:bg-villa-deep transition-all"
-            >
-              Tentar Novamente
-            </button>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const lidas = dados?.unidades.filter((u) => u.lido) ?? [];
 
   return (
     <section id="disponibilidade" className="py-24 bg-villa-shell">
       <div className="container mx-auto px-4 md:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-villa-sea uppercase tracking-widest text-sm font-bold mb-4 block">Disponibilidade</span>
-          <h2 className="text-4xl md:text-5xl font-bold text-villa-deep mb-6">Consulte a Disponibilidade</h2>
-          <p className="text-slate-600">Verifique a disponibilidade dos próximos 30 dias para cada quarto.</p>
-        </div>
+        <Cabecalho />
 
-        <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-max">
-              <thead>
-                <tr className="bg-villa-deep text-white">
-                  <th className="sticky left-0 bg-villa-deep z-10 px-4 py-4 text-left font-bold">
-                    <div className="flex items-center gap-2">
-                      <Calendar size={18} />
-                      Quarto
-                    </div>
-                  </th>
-                  {dates.map((date) => {
-                    const isWeekendDate = isWeekend(date);
-                    const isSpecial = isSpecialDate(date);
-                    const isHighlighted = isWeekendDate || isSpecial;
-                    
-                    return (
-                      <th 
-                        key={date} 
-                        className={`px-2 py-4 text-center min-w-[70px] ${
-                          isHighlighted ? 'bg-villa-gold/20' : ''
-                        }`}
-                      >
-                        <div className={`text-xs font-bold ${isHighlighted ? 'text-villa-gold' : ''}`}>
-                          {getDayOfWeek(date)}
+        {estado === 'carregando' && (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-villa-sea"></div>
+          </div>
+        )}
+
+        {/* Sem dados confiáveis, não mostramos tudo livre: mandamos para o WhatsApp */}
+        {(estado === 'erro' || (estado === 'ok' && lidas.length === 0)) && (
+          <div className="bg-white rounded-3xl shadow-xl p-10 text-center max-w-2xl mx-auto">
+            <p className="text-slate-700 mb-6">Não conseguimos mostrar o calendário agora. Fale com a gente e respondemos com as datas livres.</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <a
+                href={whatsappLink('Olá! Gostaria de saber a disponibilidade para as minhas datas.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-villa-deep text-white px-6 py-3 rounded-full font-semibold hover:bg-villa-sea transition-all"
+              >
+                <MessageCircle size={18} /> Consultar pelo WhatsApp
+              </a>
+              <button
+                onClick={carregar}
+                className="px-6 py-3 rounded-full font-semibold border border-slate-300 text-villa-deep hover:border-villa-deep transition-all"
+              >
+                Tentar de novo
+              </button>
+            </div>
+          </div>
+        )}
+
+        {estado === 'ok' && dados && lidas.length > 0 && (
+          <>
+            <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-max">
+                  <thead>
+                    <tr className="bg-villa-deep text-white">
+                      <th className="sticky left-0 bg-villa-deep z-10 px-4 py-4 text-left font-bold">
+                        <div className="flex items-center gap-2">
+                          <Calendar size={18} />
+                          Acomodação
                         </div>
-                        <div className="text-sm">{formatDate(date)}</div>
                       </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {availabilityData.map((room, idx) => (
-                  <tr key={room.roomId} className={idx % 2 === 0 ? 'bg-white' : 'bg-villa-shell/30'}>
-                    <td className="sticky left-0 z-10 px-4 py-4 font-semibold text-villa-deep border-r-2 border-villa-shell" 
-                        style={{ backgroundColor: idx % 2 === 0 ? 'white' : 'rgba(243, 244, 246, 0.3)' }}>
-                      <div className="flex items-center justify-between">
-                        <span>{room.roomName}</span>
-                        <button
-                          onClick={() => handleAuditClick(room.roomId, room.roomName)}
-                          className="opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity ml-2 p-1 hover:bg-villa-sea/10 rounded"
-                          title="Auditar calendário"
-                          aria-label="Auditar calendário"
-                        >
-                          <Calendar size={14} className="text-villa-sea" />
-                        </button>
-                      </div>
-                    </td>
-                    {dates.map((date) => {
-                      const isAvailable = room.availability[date];
-                      const price = getRoomPrice(room.roomId, date);
-                      const isWeekendDate = isWeekend(date);
-                      const isSpecial = isSpecialDate(date);
-                      const isHighlighted = isWeekendDate || isSpecial;
-                      
+                      {dados.datas.map((d) => (
+                        <th key={d} className={`px-1 py-3 text-center min-w-[52px] ${fimDeSemana(d) ? 'bg-villa-gold/20' : ''}`}>
+                          <div className={`text-xs font-bold ${fimDeSemana(d) ? 'text-villa-gold' : ''}`}>{DIAS_SEMANA[diaSemana(d)]}</div>
+                          <div className="text-sm">{ddmm(d)}</div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lidas.map((u, idx) => {
+                      const ocupadas = new Set(u.ocupadas);
+                      const fundo = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50';
                       return (
-                        <td 
-                          key={date} 
-                          className={`px-2 py-3 text-center ${
-                            isHighlighted ? 'bg-villa-gold/10' : ''
-                          }`}
-                        >
-                          <div 
-                            className={`w-full h-auto rounded-lg mx-auto flex flex-col items-center justify-center p-2 ${
-                              isAvailable 
-                                ? 'bg-green-100 text-green-700 border-2 border-green-300' 
-                                : 'bg-red-100 text-red-700 border-2 border-red-300'
-                            }`}
-                            title={isAvailable && price > 0 ? `Disponível - R$ ${price}` : isAvailable ? 'Disponível' : 'Reservado'}
-                          >
-                            <span className="font-bold text-xs">
-                              {isAvailable ? '✓' : '✗'}
-                            </span>
-                            {isAvailable && price > 0 && (
-                              <span className="text-[10px] mt-1 font-semibold opacity-70">
-                                R$ {price}
-                              </span>
-                            )}
-                          </div>
-                        </td>
+                        <tr key={u.id} className={fundo}>
+                          <td className={`sticky left-0 z-10 px-4 py-3 font-semibold text-villa-deep border-r-2 border-villa-shell whitespace-nowrap ${fundo}`}>
+                            {u.nome}
+                          </td>
+                          {dados.datas.map((d) => {
+                            const livre = !ocupadas.has(d);
+                            return (
+                              <td key={d} className={`px-1 py-2 text-center ${fimDeSemana(d) ? 'bg-villa-gold/10' : ''}`}>
+                                <div
+                                  className={`rounded-lg mx-auto py-2 text-xs font-bold border-2 ${
+                                    livre ? 'bg-green-100 text-green-700 border-green-300' : 'bg-red-100 text-red-700 border-red-300'
+                                  }`}
+                                  title={`${u.nome} · ${ddmm(d)} · ${livre ? 'livre' : 'ocupado'}`}
+                                >
+                                  {livre ? '✓' : '✗'}
+                                </div>
+                              </td>
+                            );
+                          })}
+                        </tr>
                       );
                     })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                  </tbody>
+                </table>
+              </div>
 
-          {/* Legend */}
-          <div className="flex flex-wrap items-center justify-center gap-6 py-6 bg-villa-shell/50 border-t-2 border-villa-shell">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-green-100 border-2 border-green-300 flex items-center justify-center text-green-700 font-bold text-xs">✓</div>
-              <span className="text-sm text-slate-600">Disponível</span>
+              <div className="flex flex-wrap items-center justify-center gap-6 py-6 bg-villa-shell/50 border-t-2 border-villa-shell">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-green-100 border-2 border-green-300 flex items-center justify-center text-green-700 font-bold text-xs">✓</div>
+                  <span className="text-sm text-slate-600">Livre</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-red-100 border-2 border-red-300 flex items-center justify-center text-red-700 font-bold text-xs">✗</div>
+                  <span className="text-sm text-slate-600">Ocupado</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-villa-gold/20 border-2 border-villa-gold/50"></div>
+                  <span className="text-sm text-slate-600">Sexta e sábado</span>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-red-100 border-2 border-red-300 flex items-center justify-center text-red-700 font-bold text-xs">✗</div>
-              <span className="text-sm text-slate-600">Reservado</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-villa-gold/20 border-2 border-villa-gold/50"></div>
-              <span className="text-sm text-slate-600">Final de semana / Data especial</span>
-            </div>
-          </div>
-        </div>
 
-        <div className="text-center mt-8">
-          <p className="text-slate-500 text-sm">
-            A disponibilidade é atualizada em tempo real a partir dos calendários do Airbnb e Booking.com
-          </p>
-        </div>
+            <p className="text-center text-slate-500 text-sm mt-6">
+              Atualizado em {new Date(dados.atualizadoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}.
+              {' '}No Hostel Prainha, "✓" quer dizer que ainda há cama livre. A reserva só vale depois de confirmada com a gente.
+            </p>
+          </>
+        )}
       </div>
-
-      {/* Audit Modal */}
-      {selectedRoom && (
-        <CalendarAuditModal
-          isOpen={showAuditModal}
-          onClose={() => setShowAuditModal(false)}
-          roomId={selectedRoom.id}
-          roomName={selectedRoom.name}
-        />
-      )}
     </section>
   );
 };
