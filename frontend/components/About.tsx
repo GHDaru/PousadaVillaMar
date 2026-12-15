@@ -24,7 +24,7 @@ const About: React.FC = () => {
               <span className="font-serif italic font-normal">feita com carinho para você.</span>
             </h2>
             <p className="text-slate-600 text-lg leading-relaxed mb-8">
-              A Pousada Villa & Mar é um sobrado espaçoso em São Francisco do Sul que acomoda até 15 hóspedes. Com 5 quartos, 6 camas e 3 banheiros, oferecemos o ambiente perfeito para famílias e grupos. Pet friendly, com Wi-Fi rápido, área gourmet com churrasqueira e garagem segura. Um refúgio onde o tempo anda mais devagar.
+              A Villa & Mar fica na Enseada, em São Francisco do Sul, a 350 m da praia. Temos duas casas no mesmo terreno: a casa da frente, com cinco quartos e áreas de convivência, e a casa dos fundos, com suíte, quarto familiar, kitinete e hostel. Wi-Fi gratuito, cozinha completa para os hóspedes, garagem e área de redes. Aceitamos pets. Funcionamos o ano inteiro, conforme disponibilidade.
             </p>
             
             <div className="grid md:grid-cols-2 gap-8">
@@ -43,8 +43,8 @@ const About: React.FC = () => {
                   <Briefcase size={24} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-villa-deep mb-1">Para Executivos</h4>
-                  <p className="text-sm text-slate-500">Fora de temporada, oferecemos o silêncio e a estrutura necessária para seu trabalho.</p>
+                  <h4 className="font-bold text-villa-deep mb-1">Para quem trabalha remoto</h4>
+                  <p className="text-sm text-slate-500">De março a novembro, coliving a partir de uma semana, com Wi-Fi e silêncio para trabalhar perto do mar.</p>
                 </div>
               </div>
             </div>

@@ -1,7 +1,5 @@
 {
-  "name": "Pousada Villa & Mar",
-  "description": "Website oficial da Pousada Villa & Mar em Ubatuba, Santa Catarina. Um refúgio aconchegante que une o descanso de casa com o charme do mar.",
-  "requestFramePermissions": [
-    "geolocation"
-  ]
+  "name": "Pousada e Hostel Villa & Mar",
+  "description": "Site da Pousada e Hostel Villa & Mar, na Enseada, São Francisco do Sul (SC), a 350 m da praia.",
+  "requestFramePermissions": []
 }
