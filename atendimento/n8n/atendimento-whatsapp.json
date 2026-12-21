@@ -1,0 +1,343 @@
+{
+  "name": "Villa & Mar - atendimento dos anúncios no WhatsApp",
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Evolution: mensagem",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "villaemar-evolution",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "villaemar-evolution",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "extrair",
+      "name": "Extrair mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Lê o evento messages.upsert da Evolution API e devolve só o que interessa.\nconst body = $input.first().json.body ?? $input.first().json;\nconst d = body.data ?? {};\nconst key = d.key ?? {};\nlet jid = key.remoteJid ?? '';\n// Contas novas do WhatsApp podem vir como @lid; o telefone fica em remoteJidAlt/senderPn\nif (jid.endsWith('@lid')) jid = key.remoteJidAlt ?? key.senderPn ?? d.senderPn ?? jid;\nconst evento = String(body.event ?? '').toLowerCase().replace('_', '.');\nif (evento !== 'messages.upsert' || !jid.endsWith('@s.whatsapp.net')) return [];\n\nconst msg = d.message ?? {};\nconst texto = msg.conversation\n  ?? msg.extendedTextMessage?.text\n  ?? msg.imageMessage?.caption\n  ?? msg.videoMessage?.caption\n  ?? msg.buttonsResponseMessage?.selectedDisplayText\n  ?? msg.listResponseMessage?.title\n  ?? '';\nconst ctx = msg.extendedTextMessage?.contextInfo ?? d.contextInfo ?? {};\n// Conversa aberta por anúncio de clique para WhatsApp (Meta)\nconst anuncio = !!(ctx.externalAdReply || ctx.conversionSource || ctx.entryPointConversionSource);\nconst midia = !texto && Object.keys(msg).some((k) => /audio|image|video|document|sticker/i.test(k));\nconst final = texto || (midia ? '[o hóspede mandou um áudio, foto ou arquivo, que o assistente não consegue abrir]' : '');\nif (!final) return [];\n\nreturn [{ json: {\n  telefone: jid.replace(/@.*/, ''),\n  texto: final,\n  nome: d.pushName ?? '',\n  fromMe: !!key.fromMe,\n  anuncio,\n} }];"
+      }
+    },
+    {
+      "id": "deMim",
+      "name": "Saiu do número da pousada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "deMim-c",
+              "leftValue": "={{ $json.fromMe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "atendente",
+      "name": "Avisar: Susana escreveu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ATENDIMENTO_URL }}/atendente",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Atendimento-Token",
+              "value": "={{ $env.ATENDIMENTO_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: $json.telefone, texto: $json.texto }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "bot",
+      "name": "Perguntar ao assistente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ATENDIMENTO_URL }}/mensagem",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Atendimento-Token",
+              "value": "={{ $env.ATENDIMENTO_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: $json.telefone, texto: $json.texto, nome: $json.nome, anuncio: $json.anuncio }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "id": "temResposta",
+      "name": "Tem resposta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        900,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "temResposta-c",
+              "leftValue": "={{ $json.responder }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "enviar",
+      "name": "Responder no WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.EVOLUTION_URL }}/message/sendText/{{ $env.EVOLUTION_INSTANCIA }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $json.telefone, text: $json.texto, delay: 1200 }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "encaminhar",
+      "name": "Passar para a Susana?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        340
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "encaminhar-c",
+              "leftValue": "={{ $('Tem resposta?').item.json.encaminhar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "aviso",
+      "name": "Avisar a Susana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.EVOLUTION_URL }}/message/sendText/{{ $env.EVOLUTION_INSTANCIA }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.AVISO_NUMERO, text: '🔔 *Lead do anúncio para você*' + ($('Tem resposta?').item.json.origem ? ' (' + $('Tem resposta?').item.json.origem + ')' : '') + '\\n' + ($('Tem resposta?').item.json.nome || 'Sem nome') + ' · ' + $('Tem resposta?').item.json.telefone + '\\nMotivo: ' + ($('Tem resposta?').item.json.motivoEncaminhamento || '') + '\\n\\n' + ($('Tem resposta?').item.json.resumo || '') + '\\n\\nAbrir conversa: https://wa.me/' + $('Tem resposta?').item.json.telefone + '\\nO assistente fica calado nessa conversa por ' + ($env.PAUSA_HUMANO_HORAS || '24') + ' h.' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Evolution: mensagem": {
+      "main": [
+        [
+          {
+            "node": "Extrair mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair mensagem": {
+      "main": [
+        [
+          {
+            "node": "Saiu do número da pousada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saiu do número da pousada?": {
+      "main": [
+        [
+          {
+            "node": "Avisar: Susana escreveu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar ao assistente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar ao assistente": {
+      "main": [
+        [
+          {
+            "node": "Tem resposta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem resposta?": {
+      "main": [
+        [
+          {
+            "node": "Responder no WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Responder no WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Passar para a Susana?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passar para a Susana?": {
+      "main": [
+        [
+          {
+            "node": "Avisar a Susana",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

@@ -1,0 +1,80 @@
+# Sobe tudo num servidor: Evolution API (WhatsApp), n8n (fluxo) e o assistente.
+# Uso: cp .env.example .env, preencha, e rode `docker compose up -d`.
+# Coloque um proxy com HTTPS (Caddy, Traefik ou o painel da hospedagem) na
+# frente da Evolution (porta 8081) e do n8n (porta 5678).
+services:
+  atendimento:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PASTA_DADOS: /dados
+    volumes:
+      - atendimento:/dados
+    # sem porta pública: só o n8n fala com ele, pela rede interna
+
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: ${N8N_HOST}
+      N8N_PROTOCOL: https
+      WEBHOOK_URL: https://${N8N_HOST}/
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      ATENDIMENTO_URL: http://atendimento:8080
+      ATENDIMENTO_TOKEN: ${ATENDIMENTO_TOKEN}
+      EVOLUTION_URL: http://evolution:8080
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY}
+      EVOLUTION_INSTANCIA: ${EVOLUTION_INSTANCIA}
+      AVISO_NUMERO: ${AVISO_NUMERO}
+      PAUSA_HUMANO_HORAS: ${PAUSA_HUMANO_HORAS}
+    volumes:
+      - n8n:/home/node/.n8n
+
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.8
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      SERVER_URL: ${EVOLUTION_SERVER_URL}
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${POSTGRES_PASSWORD}@postgres:5432/evolution
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/6
+      CACHE_LOCAL_ENABLED: "false"
+      LANGUAGE: pt-BR
+    volumes:
+      - evolution:/evolution/instances
+    depends_on: [postgres, redis]
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: evolution
+    volumes:
+      - postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+
+volumes:
+  atendimento:
+  n8n:
+  evolution:
+  postgres:
+  redis:
