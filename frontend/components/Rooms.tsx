@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { ROOMS, BRAND } from '../constants';
+import { ROOMS, AIRBNB_CASA_FRENTE, whatsappLink } from '../constants';
 import { Check, ChevronLeft, ChevronRight, MessageCircle, X } from 'lucide-react';
 
 const Rooms: React.FC = () => {
@@ -64,49 +64,50 @@ const Rooms: React.FC = () => {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-villa-sea uppercase tracking-widest text-sm font-bold mb-4 block">Acomodações</span>
           <h2 className="text-4xl md:text-5xl font-bold text-villa-deep mb-6">Escolha o seu refúgio</h2>
-          <p className="text-slate-600">Casa espaçosa com 5 quartos, 6 camas e 3 banheiros. Todos com ventilador e Wi-Fi de alta velocidade. Capacidade para até 15 hóspedes. Ou alugue a casa inteira! Toque em um quarto para ver os detalhes e reservar.</p>
+          <p className="text-slate-600">Duas casas no mesmo terreno, a 350 m da praia da Enseada. Na casa da frente, cinco quartos triplos e áreas de convivência. Na casa dos fundos, suíte, quarto familiar, kitinete e hostel. Toque em um quarto para ver os detalhes e reservar.</p>
         </div>
 
-        {/* All Rooms Grid */}
-        <div className="mb-8">
-          <h3 className="text-2xl md:text-3xl font-bold text-villa-deep mb-8 text-center">Todos os Quartos</h3>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {ROOMS.map((room) => (
-              <button
-                key={room.id}
-                type="button"
-                className="group text-left bg-white rounded-2xl overflow-hidden border border-slate-200 hover:shadow-md transition-shadow duration-300 cursor-pointer"
-                onClick={() => handleRoomOpen(room)}
-                aria-label={`Ver detalhes de ${room.name}`}
-              >
-                <div className="relative h-64 overflow-hidden">
-                  <img
-                    src={room.imageUrl}
-                    alt={room.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  {room.isSuite && (
-                    <span className="absolute top-4 left-4 bg-villa-deep text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                      Suíte Privativa
-                    </span>
-                  )}
-                </div>
-                <div className="p-6">
-                  <h4 className="text-xl font-bold text-villa-deep mb-2">{room.name}</h4>
-                  <p className="text-slate-500 text-sm mb-4 leading-relaxed">{room.description}</p>
-                  {room.price && (
-                    <>
-                      <p className="text-villa-deep font-semibold text-sm">{room.price}</p>
-                      <span className="text-xs text-villa-sea font-semibold underline mt-1 inline-block">
-                        Ver detalhes e reservar
+        {([
+          { casa: 'frente', titulo: 'Casa da frente', texto: 'Cinco quartos triplos (cama de casal e cama de solteiro). A casa tem 3 banheiros: a suíte Enseada tem banheiro privativo e os outros quartos dividem os demais. A casa também pode ser alugada inteira.' },
+          { casa: 'fundos', titulo: 'Casa dos fundos', texto: 'Kitinete no 1º andar e, no 2º andar, a suíte Forte, o quarto Calixto e o Hostel Prainha. No térreo, salinha e cozinha compartilhada completa. A casa também pode ser alugada inteira.' },
+        ] as const).map((grupo) => (
+          <div key={grupo.casa} className="mb-16">
+            <h3 className="text-2xl md:text-3xl font-bold text-villa-deep mb-3 text-center">{grupo.titulo}</h3>
+            <p className="text-slate-600 text-center max-w-3xl mx-auto mb-8">{grupo.texto}</p>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {ROOMS.filter((room) => room.casa === grupo.casa).map((room) => (
+                <button
+                  key={room.id}
+                  type="button"
+                  className="group text-left bg-white rounded-2xl overflow-hidden border border-slate-200 hover:shadow-md transition-shadow duration-300 cursor-pointer"
+                  onClick={() => handleRoomOpen(room)}
+                  aria-label={`Ver detalhes de ${room.name}`}
+                >
+                  <div className="relative h-64 overflow-hidden">
+                    <img
+                      src={room.imageUrl}
+                      alt={room.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      loading="lazy"
+                    />
+                    {room.isSuite && (
+                      <span className="absolute top-4 left-4 bg-villa-deep text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                        Banheiro privativo
                       </span>
-                    </>
-                  )}
-                </div>
-              </button>
-            ))}
+                    )}
+                  </div>
+                  <div className="p-6">
+                    <h4 className="text-xl font-bold text-villa-deep mb-2">{room.name}</h4>
+                    <p className="text-slate-500 text-sm mb-4 leading-relaxed">{room.description}</p>
+                    <span className="text-xs text-villa-sea font-semibold underline mt-1 inline-block">
+                      Ver detalhes e reservar
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
 
         {/* Room Details Modal */}
         {openRoom && (
@@ -122,7 +123,7 @@ const Rooms: React.FC = () => {
                 />
                 {openRoom.isSuite && (
                   <span className="absolute top-4 left-4 bg-villa-deep text-white px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider">
-                    Suíte Privativa
+                    Banheiro privativo
                   </span>
                 )}
                 <button
@@ -170,20 +171,13 @@ const Rooms: React.FC = () => {
                 <h3 className="text-2xl md:text-3xl font-bold text-villa-deep mb-3">{openRoom.name}</h3>
                 <p className="text-slate-600 mb-5 leading-relaxed">{openRoom.description}</p>
 
-                {openRoom.price && (
-                  <div className="mb-5 p-4 bg-villa-shell rounded-xl border border-slate-200">
-                    <p className="text-sm text-slate-600 mb-1">Valor</p>
-                    <p className="text-xl md:text-2xl font-bold text-villa-deep">{openRoom.price}</p>
-                    <a
-                      href="#disponibilidade"
-                      onClick={handleClose}
-                      className="text-sm text-villa-sea hover:text-villa-deep font-semibold underline mt-2 inline-block"
-                      aria-label="Ver tabela de disponibilidade completa de todos os quartos"
-                    >
-                      Ver disponibilidade completa
-                    </a>
-                  </div>
-                )}
+                <a
+                  href="#disponibilidade"
+                  onClick={handleClose}
+                  className="text-sm text-villa-sea hover:text-villa-deep font-semibold underline mb-5 inline-block"
+                >
+                  Ver disponibilidade dos próximos dias
+                </a>
 
                 <div className="space-y-2 mb-6">
                   {openRoom.features.map((feature, idx) => (
@@ -196,7 +190,7 @@ const Rooms: React.FC = () => {
 
                 <div className="flex flex-col gap-3">
                   <a
-                    href={`https://wa.me/${BRAND.phoneFormatted.replace(/\D/g, '')}?text=Olá! Gostaria de fazer uma reserva para ${openRoom.name}.`}
+                    href={whatsappLink(`Olá! Gostaria de saber valores e disponibilidade para ${openRoom.name}.`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-3 bg-villa-deep text-white py-4 rounded-full font-bold hover:bg-villa-sea transition-colors"
@@ -204,28 +198,16 @@ const Rooms: React.FC = () => {
                     <MessageCircle size={20} />
                     Reservar pelo WhatsApp
                   </a>
-                  <div className="grid grid-cols-2 gap-3">
-                    {openRoom.bookingUrl && (
-                      <a
-                        href={openRoom.bookingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 bg-white text-villa-deep border border-slate-300 py-3 rounded-full font-semibold hover:border-villa-deep transition-colors text-sm"
-                      >
-                        Ver no Booking
-                      </a>
-                    )}
-                    {openRoom.airbnbUrl && (
-                      <a
-                        href={openRoom.airbnbUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 bg-white text-villa-deep border border-slate-300 py-3 rounded-full font-semibold hover:border-villa-deep transition-colors text-sm"
-                      >
-                        Ver no Airbnb
-                      </a>
-                    )}
-                  </div>
+                  {openRoom.airbnbUrl && (
+                    <a
+                      href={openRoom.airbnbUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 bg-white text-villa-deep border border-slate-300 py-3 rounded-full font-semibold hover:border-villa-deep transition-colors text-sm"
+                    >
+                      Ver e reservar no Airbnb
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -236,26 +218,34 @@ const Rooms: React.FC = () => {
         <div className="bg-villa-deep rounded-3xl p-10 md:p-16 text-white">
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="md:w-2/3">
-              <h3 className="text-3xl md:text-4xl font-bold mb-6 font-serif">Pousada Inteira para Festas</h3>
+              <h3 className="text-3xl md:text-4xl font-bold mb-6 font-serif">Casa da frente inteira</h3>
               <p className="text-white/80 text-lg mb-8">
-                Planejando um aniversário, casamento ou celebração especial? A Villa & Mar oferece a pousada completa para seu evento: 5 quartos, 6 camas, 3 banheiros, sala de estar ampla integrada à cozinha, área gourmet com churrasqueira e garagem coberta. O espaço ideal para reunir amigos e família em uma celebração inesquecível!
+                Para famílias, grupos de amigos e eventos: a casa da frente inteira para vocês, com 5 quartos triplos, 3 banheiros, cozinha completa, sala com TV e mesa, área de redes, garagem e churrasqueira mediante combinação. Fica a 350 m da praia da Enseada.
               </p>
               <div className="flex flex-wrap gap-4 mb-8">
-                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">Até 15 hóspedes</span>
-                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">5 Quartos • 6 Camas</span>
-                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">Área Gourmet</span>
-                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">Garagem Coberta</span>
-                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">Ideal para Eventos</span>
+                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">5 quartos triplos</span>
+                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">3 banheiros</span>
+                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">Cozinha completa</span>
+                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">Garagem</span>
+                <span className="bg-white/10 px-4 py-2 rounded-full border border-white/20 text-sm">Grupos e eventos</span>
               </div>
               <div className="flex flex-col sm:flex-row gap-4">
                 <a
-                  href={`https://wa.me/${BRAND.phoneFormatted.replace(/\D/g, '')}?text=Olá! Gostaria de fazer uma reserva da pousada inteira para uma festa ou evento.`}
+                  href={whatsappLink('Olá! Gostaria de saber sobre o aluguel da casa da frente inteira.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-3 bg-white text-villa-deep px-8 py-4 rounded-full font-bold hover:bg-villa-sand transition-colors"
                 >
                   <MessageCircle size={20} />
                   Reservar pelo WhatsApp
+                </a>
+                <a
+                  href={AIRBNB_CASA_FRENTE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-3 border border-white/40 text-white px-8 py-4 rounded-full font-bold hover:bg-white/10 transition-colors"
+                >
+                  Ver no Airbnb
                 </a>
               </div>
             </div>
@@ -269,6 +259,23 @@ const Rooms: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Casa dos fundos inteira */}
+        <div className="mt-8 bg-villa-sand rounded-3xl p-10 md:p-12 text-villa-deep">
+          <h3 className="text-2xl md:text-3xl font-bold mb-4 font-serif">Casa dos fundos inteira</h3>
+          <p className="text-slate-700 text-lg mb-6">
+            Para grupos que querem um espaço só para eles: kitinete São Francisco, Suíte Forte, Quarto Calixto e Hostel Prainha (6 camas), com salinha e cozinha completa no térreo. Disponível nas datas em que nenhum quarto ou cama dos fundos já estiver reservado.
+          </p>
+          <a
+            href={whatsappLink('Olá! Gostaria de saber sobre o aluguel da casa dos fundos inteira.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-3 bg-villa-deep text-white px-8 py-4 rounded-full font-bold hover:bg-villa-sea transition-colors"
+          >
+            <MessageCircle size={20} />
+            Consultar datas pelo WhatsApp
+          </a>
         </div>
       </div>
     </section>

@@ -1,9 +1,11 @@
 
 import React from 'react';
 import { BRAND } from '../constants';
-import { MapPin, Phone, Mail } from 'lucide-react';
+import { MapPin, Phone, Car } from 'lucide-react';
+import { REGIOES, detectarRegiao } from '../regiao';
 
 const Location: React.FC = () => {
+  const regiao = detectarRegiao();
   return (
     <section id="localizacao" className="py-24 bg-white overflow-hidden">
       <div className="container mx-auto px-4 md:px-8">
@@ -20,7 +22,7 @@ const Location: React.FC = () => {
                 <div>
                   <h4 className="font-bold text-xl text-villa-deep mb-2">Endereço</h4>
                   <p className="text-slate-600">{BRAND.address}</p>
-                  <p className="text-slate-500 text-sm mt-1">Bairro Enseada - Próximo à praia</p>
+                  <p className="text-slate-500 text-sm mt-1">Enseada, a 350 m da praia</p>
                 </div>
               </div>
 
@@ -37,12 +39,28 @@ const Location: React.FC = () => {
                 </div>
               </div>
 
+              <div className="flex gap-6 items-start">
+                <div className="bg-villa-sand p-4 rounded-2xl text-villa-deep">
+                  <Car size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-xl text-villa-deep mb-2">Como chegar</h4>
+                  <ul className="text-slate-600 space-y-2">
+                    {[REGIOES.curitiba, REGIOES.canoinhas].map((r) => (
+                      <li key={r.id} className={regiao?.id === r.id ? 'font-semibold text-villa-deep' : ''}>{r.rota}</li>
+                    ))}
+                  </ul>
+                  <p className="text-slate-500 text-sm mt-2">Temos garagem para os hóspedes.</p>
+                </div>
+              </div>
+
             </div>
 
             <div className="mt-12">
                <a 
                 href={`https://wa.me/${BRAND.phoneFormatted.replace(/\D/g, '')}`} 
                 target="_blank"
+                rel="noopener noreferrer"
                 className="inline-block bg-[#25D366] text-white px-8 py-4 rounded-full font-bold text-lg shadow-xl hover:scale-105 transition-all"
                >
                  Chamar no WhatsApp
@@ -73,7 +91,7 @@ const Location: React.FC = () => {
                 <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-tighter">Localização Privilegiada</span>
               </div>
-              <p className="text-[10px] text-slate-500 mt-1 italic">Próximo aos melhores restaurantes e praias.</p>
+              <p className="text-[10px] text-slate-500 mt-1 italic">350 m da praia da Enseada.</p>
             </div>
           </div>
         </div>

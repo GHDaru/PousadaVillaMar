@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { AMENITIES } from '../constants';
+import { AMENITIES, INFO_GERAIS } from '../constants';
 
 const Amenities: React.FC = () => {
   return (
@@ -8,7 +8,7 @@ const Amenities: React.FC = () => {
       <div className="container mx-auto px-4 md:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-5xl font-bold text-villa-deep mb-4">Tudo pensado no seu conforto</h2>
-          <p className="text-slate-500 max-w-2xl mx-auto">Simplicidade sofisticada e praticidade para tornar sua estadia leve e relaxante.</p>
+          <p className="text-slate-500 max-w-2xl mx-auto">Estrutura simples e bem cuidada para a sua estadia, perto da praia.</p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-8">
@@ -22,6 +22,12 @@ const Amenities: React.FC = () => {
             </div>
           ))}
         </div>
+
+        <ul className="mt-12 flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
+          {INFO_GERAIS.map((info) => (
+            <li key={info} className="bg-white px-4 py-2 rounded-full border border-slate-200 text-sm text-slate-600">{info}</li>
+          ))}
+        </ul>
       </div>
     </section>
   );
