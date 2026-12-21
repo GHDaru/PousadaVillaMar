@@ -10,6 +10,7 @@ export interface Room {
   imageUrl: string;
   images?: string[];
   isSuite: boolean;
+  airbnbUrl?: string;
 }
 
 export interface Amenity {

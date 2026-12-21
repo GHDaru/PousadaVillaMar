@@ -76,9 +76,12 @@ export const INFO_GERAIS = [
 
 const F = (n: string) => `/fotos/${n}`;
 
+export const AIRBNB_CASA_FRENTE = 'https://www.airbnb.com.br/rooms/1574971972320007707';
+
 export const ROOMS: Room[] = [
   {
     id: 'ubatuba',
+    airbnbUrl: 'https://www.airbnb.com.br/rooms/1577701985478063999',
     casa: 'frente',
     name: '01 Ubatuba',
     description: 'Quarto triplo com cama de casal e cama de solteiro. Banheiro compartilhado.',
@@ -89,6 +92,7 @@ export const ROOMS: Room[] = [
   },
   {
     id: 'enseada',
+    airbnbUrl: 'https://www.airbnb.com.br/rooms/1577496625832142262',
     casa: 'frente',
     name: '02 Suíte Enseada',
     description: 'Suíte com cama de casal e cama de solteiro, banheiro privativo, ar-condicionado e TV.',
@@ -99,6 +103,7 @@ export const ROOMS: Room[] = [
   },
   {
     id: 'capri',
+    airbnbUrl: 'https://www.airbnb.com.br/rooms/1577709261261094364',
     casa: 'frente',
     name: '03 Capri',
     description: 'Quarto triplo com cama de casal e cama de solteiro e ar-condicionado. Banheiro compartilhado.',
@@ -109,6 +114,7 @@ export const ROOMS: Room[] = [
   },
   {
     id: 'itaguacu',
+    airbnbUrl: 'https://www.airbnb.com.br/rooms/1577719684425718870',
     casa: 'frente',
     name: '04 Itaguaçu',
     description: 'Quarto triplo com cama de casal e cama de solteiro. Banheiro compartilhado.',
@@ -119,6 +125,7 @@ export const ROOMS: Room[] = [
   },
   {
     id: 'saudade',
+    airbnbUrl: 'https://www.airbnb.com.br/rooms/1577524765430860187',
     casa: 'frente',
     name: '05 Saudade',
     description: 'Quarto triplo com cama de casal e cama de solteiro. Banheiro compartilhado.',
@@ -139,6 +146,7 @@ export const ROOMS: Room[] = [
   },
   {
     id: 'forte',
+    airbnbUrl: 'https://www.airbnb.com.br/rooms/1835899619309817507',
     casa: 'fundos',
     name: 'Suíte Forte',
     description: 'No 2º andar da casa dos fundos: cama de casal e beliche, banheiro privativo e ar-condicionado.',
@@ -159,6 +167,7 @@ export const ROOMS: Room[] = [
   },
   {
     id: 'prainha',
+    airbnbUrl: 'https://www.airbnb.com.br/rooms/1835960842637642644',
     casa: 'fundos',
     name: 'Hostel Prainha',
     description: 'Quarto compartilhado com 6 camas em 3 beliches. Cada cama tem tomada e armário individuais. Dá para reservar por cama ou o quarto inteiro.',

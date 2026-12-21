@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { ROOMS, whatsappLink } from '../constants';
+import { ROOMS, AIRBNB_CASA_FRENTE, whatsappLink } from '../constants';
 import { Check, ChevronLeft, ChevronRight, MessageCircle, X } from 'lucide-react';
 
 const Rooms: React.FC = () => {
@@ -198,6 +198,16 @@ const Rooms: React.FC = () => {
                     <MessageCircle size={20} />
                     Reservar pelo WhatsApp
                   </a>
+                  {openRoom.airbnbUrl && (
+                    <a
+                      href={openRoom.airbnbUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 bg-white text-villa-deep border border-slate-300 py-3 rounded-full font-semibold hover:border-villa-deep transition-colors text-sm"
+                    >
+                      Ver e reservar no Airbnb
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -228,6 +238,14 @@ const Rooms: React.FC = () => {
                 >
                   <MessageCircle size={20} />
                   Reservar pelo WhatsApp
+                </a>
+                <a
+                  href={AIRBNB_CASA_FRENTE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-3 border border-white/40 text-white px-8 py-4 rounded-full font-bold hover:bg-white/10 transition-colors"
+                >
+                  Ver no Airbnb
                 </a>
               </div>
             </div>
