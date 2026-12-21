@@ -21,9 +21,10 @@ WhatsApp ──> Evolution API ──webhook──> n8n ──> assistente (Clau
   cada mensagem (`resume`). Mensagens seguidas são juntadas numa resposta só.
 - **Consulta a disponibilidade** no `/api/disponibilidade` do site (calendários
   do Airbnb e do Booking, próximos 45 dias). Fora disso, diz que a Susana confirma.
-- **Valores:** com `COTAR_PRECOS=false` (padrão) não passa preço, coleta datas e
-  pessoas e encaminha. Com `true`, cota pela tabela aprovada em 14/12
-  (`src/precos.ts`), sem Réveillon (pacote, a Susana fecha).
+- **Valores:** cota pela tabela aprovada em 14/12 (`src/precos.ts`) como valor
+  de reserva direta (decisão do Darú em 21/12/2026). Réveillon (noites de 29/12
+  a 02/01) não é cotado: é pacote e a Susana fecha. `COTAR_PRECOS=false` faz o
+  bot só coletar datas e pessoas e passar o preço para a Susana.
 - **Passa para a Susana** quando a pessoa quer reservar, pagar, negociar, grupo
   grande, Réveillon, reclamação ou algo que ele não sabe. Ela recebe um aviso
   com o resumo e o link da conversa, e o bot fica calado ali por

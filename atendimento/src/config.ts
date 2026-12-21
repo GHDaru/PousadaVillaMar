@@ -11,8 +11,8 @@ export const config = {
   siteUrl: process.env.SITE_URL ?? 'https://www.pousadavillaemar.com.br',
   modelo: process.env.MODELO ?? 'claude-opus-5-5',
   esforco: (process.env.ESFORCO ?? 'low') as 'low' | 'medium' | 'high',
-  /** Se false, o bot não passa valores: encaminha o pedido de preço para a Susana */
-  cotarPrecos: bool(process.env.COTAR_PRECOS, false),
+  /** Cota pela tabela de 14/12 (decidido pelo Darú em 21/12/2026). false: encaminha o preço para a Susana */
+  cotarPrecos: bool(process.env.COTAR_PRECOS, true),
   /** Multiplica o valor líquido da tabela (ex.: 1.1 para somar 10%) */
   fatorPreco: Number(process.env.FATOR_PRECO ?? 1),
   /**
