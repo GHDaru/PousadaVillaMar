@@ -5,7 +5,7 @@ import { Amenity, Room } from './types';
 export const BRAND = {
   name: 'Pousada e Hostel Villa & Mar',
   slogan: 'Aconchego de casa, a poucos passos do mar.',
-  tagline: 'A 350 m da praia da Enseada, em São Francisco do Sul. Quartos para casal, família e grupo, hostel e casa inteira para eventos.',
+  tagline: 'A 350 m da praia da Enseada, em São Francisco do Sul. Quartos para casal, família e grupo, hostel e casas inteiras para grupos.',
   address: 'Rua Jaguaruna, 244, Ubatuba, São Francisco do Sul - SC',
   contact: 'Susana Moreira',
   phone: '(47) 99262-2233',

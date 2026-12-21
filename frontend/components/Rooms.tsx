@@ -69,7 +69,7 @@ const Rooms: React.FC = () => {
 
         {([
           { casa: 'frente', titulo: 'Casa da frente', texto: 'Cinco quartos triplos (cama de casal e cama de solteiro). A casa tem 3 banheiros: a suíte Enseada tem banheiro privativo e os outros quartos dividem os demais. A casa também pode ser alugada inteira.' },
-          { casa: 'fundos', titulo: 'Casa dos fundos', texto: 'Kitinete no 1º andar e, no 2º andar, a suíte Forte, o quarto Calixto e o Hostel Prainha. No térreo, salinha e cozinha compartilhada completa.' },
+          { casa: 'fundos', titulo: 'Casa dos fundos', texto: 'Kitinete no 1º andar e, no 2º andar, a suíte Forte, o quarto Calixto e o Hostel Prainha. No térreo, salinha e cozinha compartilhada completa. A casa também pode ser alugada inteira.' },
         ] as const).map((grupo) => (
           <div key={grupo.casa} className="mb-16">
             <h3 className="text-2xl md:text-3xl font-bold text-villa-deep mb-3 text-center">{grupo.titulo}</h3>
@@ -259,6 +259,23 @@ const Rooms: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Casa dos fundos inteira */}
+        <div className="mt-8 bg-villa-sand rounded-3xl p-10 md:p-12 text-villa-deep">
+          <h3 className="text-2xl md:text-3xl font-bold mb-4 font-serif">Casa dos fundos inteira</h3>
+          <p className="text-slate-700 text-lg mb-6">
+            Para grupos que querem um espaço só para eles: kitinete São Francisco, Suíte Forte, Quarto Calixto e Hostel Prainha (6 camas), com salinha e cozinha completa no térreo. Disponível nas datas em que nenhum quarto ou cama dos fundos já estiver reservado.
+          </p>
+          <a
+            href={whatsappLink('Olá! Gostaria de saber sobre o aluguel da casa dos fundos inteira.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-3 bg-villa-deep text-white px-8 py-4 rounded-full font-bold hover:bg-villa-sea transition-colors"
+          >
+            <MessageCircle size={20} />
+            Consultar datas pelo WhatsApp
+          </a>
         </div>
       </div>
     </section>

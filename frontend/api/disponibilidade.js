@@ -17,6 +17,8 @@
 //   ICAL_SAOFRANCISCO kitinete São Francisco
 //   ICAL_PRAINHA     um link por cama do hostel (a noite só fica "lotada"
 //                    quando todas as camas listadas estão ocupadas)
+//   Casa dos fundos inteira: sem link próprio; livre só quando kitinete,
+//   Forte, Calixto e todas as camas do hostel estão livres.
 //
 // A resposta fica em cache na CDN da Vercel por 1 hora (s-maxage=3600), então o
 // site relê os calendários no máximo de hora em hora, bem mais que 2 vezes ao dia.
@@ -28,10 +30,12 @@ export const UNIDADES = [
   { id: 'capri', nome: '03 Capri', env: 'ICAL_CAPRI', grupo: 'frente' },
   { id: 'itaguacu', nome: '04 Itaguaçu', env: 'ICAL_ITAGUACU', grupo: 'frente' },
   { id: 'saudade', nome: '05 Saudade', env: 'ICAL_SAUDADE', grupo: 'frente' },
-  { id: 'forte', nome: 'Suíte Forte', env: 'ICAL_FORTE' },
-  { id: 'calixto', nome: 'Quarto Calixto', env: 'ICAL_CALIXTO' },
-  { id: 'saofrancisco', nome: 'Kitinete São Francisco', env: 'ICAL_SAOFRANCISCO' },
-  { id: 'prainha', nome: 'Hostel Prainha (camas)', env: 'ICAL_PRAINHA', porCama: true },
+  { id: 'forte', nome: 'Suíte Forte', env: 'ICAL_FORTE', grupo: 'fundos' },
+  { id: 'calixto', nome: 'Quarto Calixto', env: 'ICAL_CALIXTO', grupo: 'fundos' },
+  { id: 'saofrancisco', nome: 'Kitinete São Francisco', env: 'ICAL_SAOFRANCISCO', grupo: 'fundos' },
+  { id: 'prainha', nome: 'Hostel Prainha (camas)', env: 'ICAL_PRAINHA', porCama: true, grupo: 'fundos' },
+  // Sem calendário próprio: só fica livre quando nada dos fundos está alugado.
+  { id: 'casafundos', nome: 'Casa dos fundos inteira', derivada: true },
 ];
 
 const DIAS = 45;
@@ -107,12 +111,15 @@ export async function montarDisponibilidade(env = process.env) {
 
   await Promise.all(
     UNIDADES.map(async (u) => {
+      if (u.derivada) return;
       const urls = urlsDe(env[u.env]);
       if (!urls.length) return;
       const leituras = await Promise.allSettled(urls.map(buscar));
       const ok = leituras.filter((l) => l.status === 'fulfilled').map((l) => l.value);
       const falhas = leituras.length - ok.length;
       let ocupadas;
+      // qualquer reserva (até de uma cama só) impede alugar a casa dos fundos inteira
+      const algumaOcupada = noitesOcupadas(ok.flat(), datas);
       if (u.porCama) {
         // só lota quando todas as camas lidas estão ocupadas
         const porCama = ok.map((ev) => noitesOcupadas(ev, datas));
@@ -121,7 +128,7 @@ export async function montarDisponibilidade(env = process.env) {
       } else {
         ocupadas = noitesOcupadas(ok.flat(), datas);
       }
-      resultado.push({ id: u.id, nome: u.nome, grupo: u.grupo, ocupadas, lido: ok.length > 0, falhas });
+      resultado.push({ id: u.id, nome: u.nome, grupo: u.grupo, ocupadas, algumaOcupada, lido: ok.length > 0, falhas });
     }),
   );
 
@@ -131,6 +138,18 @@ export async function montarDisponibilidade(env = process.env) {
   const frente = resultado.filter((r) => r.grupo === 'frente');
   if (casa) for (const q of frente) for (const d of casa.ocupadas) q.ocupadas.add(d);
   if (casa) for (const q of frente) for (const d of q.ocupadas) casa.ocupadas.add(d);
+
+  // Casa dos fundos inteira: livre só nas noites em que nenhuma unidade dos
+  // fundos (kitinete, Forte, Calixto, nenhuma cama do hostel) está alugada.
+  // Conta só as unidades com link cadastrado. Se algum desses calendários não
+  // foi lido, não mostra a casa como livre.
+  const fundos = resultado.filter((r) => r.grupo === 'fundos');
+  const fundosLidos = fundos.every((r) => r.lido && r.falhas === 0);
+  if (fundos.length) {
+    const ocupadas = new Set();
+    for (const r of fundos) for (const d of r.algumaOcupada) ocupadas.add(d);
+    resultado.push({ id: 'casafundos', nome: 'Casa dos fundos inteira', ocupadas, lido: fundosLidos, falhas: fundosLidos ? 0 : 1 });
+  }
 
   const ordem = UNIDADES.map((u) => u.id);
   resultado.sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
