@@ -2,8 +2,10 @@
 import React from 'react';
 import { BRAND, whatsappLink } from '../constants';
 import { ChevronDown } from 'lucide-react';
+import { detectarRegiao } from '../regiao';
 
 const Hero: React.FC = () => {
+  const regiao = detectarRegiao();
   return (
     <section id="inicio" className="relative h-screen flex items-center justify-center overflow-hidden">
       {/* Background Image Overlay */}
@@ -26,6 +28,11 @@ const Hero: React.FC = () => {
         <p className="text-white text-base md:text-lg font-light mb-8 max-w-2xl mx-auto drop-shadow-md animate-in fade-in slide-in-from-bottom-6 duration-1000">
           {BRAND.tagline}
         </p>
+        {regiao && (
+          <p className="inline-block bg-white/90 text-villa-deep font-semibold text-sm md:text-base px-5 py-2 rounded-full mb-8 shadow-lg">
+            {regiao.chamada}
+          </p>
+        )}
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-in fade-in slide-in-from-bottom-8 duration-1000">
           <a 
@@ -35,7 +42,7 @@ const Hero: React.FC = () => {
             Ver Quartos
           </a>
           <a 
-            href={whatsappLink('Olá! Gostaria de saber valores e disponibilidade.')}
+            href={whatsappLink(regiao?.mensagemWhatsapp ?? 'Olá! Gostaria de saber valores e disponibilidade.')}
             target="_blank"
             rel="noopener noreferrer"
             className="bg-white/20 backdrop-blur-md text-white border border-white/30 px-8 py-3 rounded-full font-bold text-base hover:bg-white/30 transition-all"

@@ -2,8 +2,10 @@
 import React from 'react';
 import { BRAND } from '../constants';
 import { MapPin, Phone, Car } from 'lucide-react';
+import { REGIOES, detectarRegiao } from '../regiao';
 
 const Location: React.FC = () => {
+  const regiao = detectarRegiao();
   return (
     <section id="localizacao" className="py-24 bg-white overflow-hidden">
       <div className="container mx-auto px-4 md:px-8">
@@ -43,7 +45,12 @@ const Location: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="font-bold text-xl text-villa-deep mb-2">Como chegar</h4>
-                  <p className="text-slate-600">Fácil para quem vem de carro de Mafra, Canoinhas, Rio Negrinho, São Bento do Sul e do interior do Paraná: é só seguir pela BR-280 até São Francisco do Sul. Temos garagem para os hóspedes.</p>
+                  <ul className="text-slate-600 space-y-2">
+                    {[REGIOES.curitiba, REGIOES.canoinhas].map((r) => (
+                      <li key={r.id} className={regiao?.id === r.id ? 'font-semibold text-villa-deep' : ''}>{r.rota}</li>
+                    ))}
+                  </ul>
+                  <p className="text-slate-500 text-sm mt-2">Temos garagem para os hóspedes.</p>
                 </div>
               </div>
 
